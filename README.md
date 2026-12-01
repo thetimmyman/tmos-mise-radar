@@ -17,7 +17,7 @@ breaking-change flags. With nothing configured, no process runs and the section 
 
 ```sh
 omarchy bar set tmos.mise-radar services \
-  '[{"id":"media","name":"Home media","host":"minipc","script":"/srv/home-media/repo/scripts/stack-updates.sh"}]' --json
+  '[{"id":"media","name":"Home media","host":"example.host","script":"/srv/example/stack-updates.sh"}]' --json
 ```
 
 Each entry names an ssh host and a script on that host. The script is called as `<script> check`
@@ -33,7 +33,7 @@ security first, and each update runs on the host that owns the row.
 
 A host or script that does not look like a host or an absolute path is dropped rather than run, and
 the remote data is validated before anything is drawn. Set up keyless ssh to the host first:
-`ssh minipc true` must not ask for a password.
+`ssh example.host true` must not ask for a password.
 
 ## Media stack updates in this fork
 
@@ -47,7 +47,7 @@ bulk button includes only updates with reviewed notes and no warning.
 The check runs over SSH every four hours while the widget is active. Updating
 pulls and recreates the selected Compose service on the mini PC. The mini PC
 must have `scripts/stack-updates.sh` and `scripts/stack_release_notes.py` in
-`/srv/home-media/repo`, plus Docker, Buildx, jq, Python 3, and working registry
+the stack's repo checkout, plus Docker, Buildx, jq, Python 3, and working registry
 access. The release analysis uses public GitHub and Plex data; it is a helpful
 warning, not a complete vulnerability scan.
 

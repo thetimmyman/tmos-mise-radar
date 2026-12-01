@@ -17,8 +17,8 @@ Item {
 
   readonly property string sshPath: "/usr/bin/ssh"
   // The configured stacks, filled by the widget from its `services` setting:
-  //   [{"id": "media", "name": "Home media", "host": "minipc",
-  //     "script": "/srv/home-media/repo/scripts/stack-updates.sh"}]
+  //   [{"id": "media", "name": "Home media", "host": "example.host",
+  //     "script": "/srv/example/stack-updates.sh"}]
   // A target whose host or script does not match the shapes below is dropped, never run.
   property var targets: []
   readonly property var hostRe: /^[A-Za-z0-9._@-]{1,128}$/
