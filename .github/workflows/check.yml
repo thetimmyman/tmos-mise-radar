@@ -1,0 +1,44 @@
+# Error-only checks on every push and pull request: Python syntax errors and
+# undefined names (ruff, rules in ruff.toml), JavaScript that does not parse
+# (node --check) and QML that does not parse (qmlformat). Style is not gated.
+#
+# Actions are pinned to full commit SHAs: a tag can be moved.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.x"
+      - name: ruff (syntax errors and undefined names)
+        run: |
+          python -m pip install -q ruff==0.16.6
+          ruff check . --output-format=github
+      - name: JavaScript parses (node --check)
+        run: |
+          git ls-files -z '*.js' '*.cjs' '*.mjs' | xargs -0 -n1 node --check
+      - name: QML parses (qmlformat from Qt's declarative tools)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qt6-declarative-dev-tools
+          for file in *.qml; do
+            /usr/lib/qt6/bin/qmlformat "$file" >/dev/null
+          done
