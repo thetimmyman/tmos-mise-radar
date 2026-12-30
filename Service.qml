@@ -188,7 +188,7 @@ Item {
     var isLs = kind === "ls"
     if (isLs ? root.lsAborted : root.outdatedAborted) return
     var previous = isLs ? root.lsOutput : root.outdatedOutput
-    // The Python producer enforces bytes. This guard bounds UTF-16 storage
+    // The supervisor enforces bytes. This guard bounds UTF-16 storage
     // before concatenation, including if the helper itself misbehaves.
     if (previous.length + chunk.length > root.maxStdoutBytes) {
       if (isLs) { root.lsOutput = ""; root.onLsOversize() }

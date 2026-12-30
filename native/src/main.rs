@@ -235,3 +235,43 @@ mod tests {
         )));
     }
 }
+
+#[cfg(test)]
+mod descriptor_tests {
+    use super::*;
+    #[test]
+    fn an_open_descriptor_supplies_the_executable_and_its_environment() {
+        let fd = trusted(
+            fs::open(
+                "/usr/bin/env",
+                OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
+                Mode::empty(),
+            )
+            .unwrap(),
+            FileType::RegularFile,
+        )
+        .unwrap();
+        let mut output = Vec::new();
+        let status = run(
+            command(&fd, &[]).unwrap(),
+            Limits {
+                timeout: Duration::from_secs(3),
+                grace: Duration::from_millis(100),
+                cap: 16384,
+            },
+            &mut output,
+        )
+        .unwrap();
+        assert_eq!(status, 0);
+        let text = std::str::from_utf8(&output).unwrap();
+        assert!(
+            text.contains("PATH=/usr/bin:/bin\n") && text.contains("MISE_MINIMUM_RELEASE_AGE=0\n")
+        );
+        assert!(!text.contains("CARGO_"));
+    }
+    #[test]
+    fn ordinary_files_cannot_pass_as_trusted_directories() {
+        let file = tempfile::tempfile().unwrap();
+        assert!(trusted(file.into(), FileType::Directory).is_err());
+    }
+}
