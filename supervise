@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+here=${0%/*}
+if [ -e "$here/mise-supervisor" ] || [ -L "$here/mise-supervisor" ]; then
+    exec "$here/mise-supervisor" "$@"
+fi
+# Fresh plugin clones have no compiled artifacts.
+exec /usr/bin/python3 -I -S -B "$here/supervise.py" "$@"

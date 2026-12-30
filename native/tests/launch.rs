@@ -30,3 +30,22 @@ fn installed_supervisor_owns_the_result_even_if_it_fails() {
     assert_eq!(result.status.code(), Some(124), "native result was lost");
     assert_eq!(result.stdout, format!("{}\n", args.join("\n")).as_bytes());
 }
+
+#[test]
+fn rejects_invalid_limits_paths_and_commands_before_spawning() {
+    for (seconds, path, args, expected) in [
+        ("NaN", "/usr/bin/mise", vec!["--version"], 2),
+        ("5", "/usr/bin/../bin/mise", vec!["--version"], 126),
+        ("5", "/bin/mise", vec!["--version"], 126),
+        ("5", "/usr/bin/mise", vec!["upgrade", "--bump", "-i"], 2),
+        ("5", "/usr/bin/mise", vec!["use", "fake"], 2),
+    ] {
+        let result = Command::new(env!("CARGO_BIN_EXE_mise-supervisor"))
+            .args([seconds, "1024", "0.1", path, "--"])
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(expected));
+        assert!(result.stdout.is_empty() && result.stderr.len() <= 200);
+    }
+}

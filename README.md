@@ -57,7 +57,7 @@ warning, not a complete vulnerability scan.
 - Omarchy 4.0.3 and PeekBar compatibility through one shared internal service.
 - Last successful results stay visible when a refresh fails; polling stops
   when the last widget is removed.
-- Strict response validation, bounded output, isolated Python execution,
+- Strict response validation, bounded output, isolated command execution,
   and cleanup of owned child processes.
 - A stack update is aimed at the host whose row you clicked, even when two
   stacks run a service with the same name.
@@ -145,7 +145,7 @@ The helper receives a minimal environment: the account's home directory,
 `PATH=/usr/bin:/bin`, `LANG=C.UTF-8`, absolute XDG config/data/cache/state
 locations when set, and `MISE_MINIMUM_RELEASE_AGE=0`. It does not forward
 ambient tokens, proxy variables, runtime injection variables, or arbitrary
-`MISE_*` overrides. Python runs with `-I -S -B`.
+`MISE_*` overrides. The source-only fallback runs with `-I -S -B`.
 
 Radar keeps display results only in memory. Mise may update its own metadata
 cache, normally `~/.cache/mise/` or `$XDG_CACHE_HOME/mise`; that cache survives
@@ -157,14 +157,29 @@ The supervisor caps command stdout at 255 KiB and discards mise stderr. QML
 also bounds collected chunks before concatenation. Accepted documents are
 limited to 64 tools, 16 versions per tool, 128 characters per displayed field,
 eight levels of JSON nesting, and 8,192 values. Malformed or oversized data
-is rejected as a whole, preserving the last successful snapshot. Python
+is rejected as a whole, preserving the last successful snapshot. The supervisor
 owns command deadlines and process-group cleanup; QML provides a longer
 fallback watchdog. These limits protect the shell's input boundary; they do
 not impose a byte limit on mise's internal HTTP client.
 
+## Native supervisor on Linux
+
+Build the Rust supervisor from the plugin directory and put it next to `Service.qml`.
+The next check uses it without a shell restart.
+
+```sh
+cargo build --manifest-path native/Cargo.toml --release --locked
+install -m 755 native/target/release/mise-supervisor ./mise-supervisor
+```
+
+Fresh source-only installs use the bundled Python supervisor until the executable
+is present. A failed native command is never repeated. Remove the executable
+to return to the previous supervisor.
+
 ## Development
 
 ```sh
+cargo test --manifest-path native/Cargo.toml --locked --release
 node --test tests/
 /usr/bin/python3 -I -S -B -m unittest discover -s tests -p supervise_test.py
 omarchy plugin validate .
