@@ -243,7 +243,7 @@ mod descriptor_tests {
     fn an_open_descriptor_supplies_the_executable_and_its_environment() {
         let fd = trusted(
             fs::open(
-                "/usr/bin/env",
+                "/usr/bin/bash",
                 OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NOFOLLOW,
                 Mode::empty(),
             )
@@ -253,7 +253,7 @@ mod descriptor_tests {
         .unwrap();
         let mut output = Vec::new();
         let status = run(
-            command(&fd, &[]).unwrap(),
+            command(&fd, &["-c", "exec /usr/bin/env"]).unwrap(),
             Limits {
                 timeout: Duration::from_secs(3),
                 grace: Duration::from_millis(100),
