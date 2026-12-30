@@ -169,9 +169,10 @@ fn finish(child: &mut Child, grace: Duration, abort: bool) -> Result<u8, Stop> {
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         if let Some(status) = child.try_wait().map_err(|_| Stop::Fault)? {
-            return Ok(status
+            let code = status
                 .code()
-                .unwrap_or_else(|| 128 + status.signal().unwrap_or(1)) as u8);
+                .unwrap_or_else(|| 128 + status.signal().unwrap_or(1));
+            return Ok(code as u8);
         }
         if Instant::now() >= deadline {
             return Err(Stop::Fault);
