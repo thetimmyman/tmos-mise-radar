@@ -17,18 +17,17 @@ Item {
   readonly property int killGraceMs: 5000
   readonly property int lsTimeoutMs: 15000
   readonly property int outdatedTimeoutMs: 45000
-  // Downloads can be slow; supervise.py caps its own deadline at 300s.
+  // Downloads can be slow; the supervisor caps its own deadline at 300s.
   readonly property int upgradeTimeoutMs: 280000
   // The helper runs a version probe before the command, then may need time
   // to terminate and reap it. QML is only a fallback for a stuck helper.
   readonly property int versionCheckTimeoutMs: 5000
   readonly property int supervisorReapTimeoutMs: 2000
   readonly property int qmlBackupSlackMs: 2000
-  readonly property string python3Path: "/usr/bin/python3"
   readonly property string killGraceSec: "1.5"
 
   readonly property string supervisePath: {
-    var url = Qt.resolvedUrl("./supervise.py")
+    var url = Qt.resolvedUrl("./supervise")
     var s = "" + url
     if (s.indexOf("file://") === 0)
       s = s.substring(7)
@@ -131,7 +130,6 @@ Item {
     if (!root.isTrustedSupervisePath(root.supervisePath)) return []
     if (!root.isTrustedPath("/usr/bin/mise")) return []
     var cmd = [
-      root.python3Path, "-I", "-S", "-B",
       root.supervisePath,
       String(timeoutSec),
       String(root.producerMaxStdoutBytes),
@@ -190,7 +188,7 @@ Item {
     var isLs = kind === "ls"
     if (isLs ? root.lsAborted : root.outdatedAborted) return
     var previous = isLs ? root.lsOutput : root.outdatedOutput
-    // The Python producer enforces bytes. This guard bounds UTF-16 storage
+    // The supervisor enforces bytes. This guard bounds UTF-16 storage
     // before concatenation, including if the helper itself misbehaves.
     if (previous.length + chunk.length > root.maxStdoutBytes) {
       if (isLs) { root.lsOutput = ""; root.onLsOversize() }

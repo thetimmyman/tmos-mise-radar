@@ -42,3 +42,30 @@ jobs:
           for file in *.qml; do
             /usr/lib/qt6/bin/qmlformat "$file" >/dev/null
           done
+  supervisor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Exercise the Linux supervisor and launcher
+        working-directory: native
+        run: |
+          cargo fmt --check
+          cargo test --locked --release
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo build --locked --release
+          sha256sum target/release/mise-supervisor
+      - name: Check the source-only installation
+        run: |
+          node --test tests/*.test.js
+          /usr/bin/python3 -I -S -B -m unittest discover -s tests -p supervise_test.py
+      - name: Save the checked Linux executable
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mise-supervisor-linux-x86_64
+          path: native/target/release/mise-supervisor
+          retention-days: 1
+          if-no-files-found: error

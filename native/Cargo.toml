@@ -1,0 +1,16 @@
+[package]
+name = "mise-supervisor"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+nix = { version = "0.31", features = ["user", "signal", "process"] }
+rustix = { version = "1.1", features = ["event", "fs", "process"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+strip = true
